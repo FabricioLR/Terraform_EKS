@@ -1,0 +1,22 @@
+terraform apply --auto-approve
+
+aws eks update-kubeconfig --region sa-east-1 --name eks-cluster
+
+cd src
+
+aws ecr create-repository --repository-name php-app
+aws ecr create-repository --repository-name php-web
+
+docker build --target app -t 221461863537.dkr.ecr.sa-east-1.amazonaws.com/php-app:latest .
+docker build --target web -t 221461863537.dkr.ecr.sa-east-1.amazonaws.com/php-web:latest .
+
+aws ecr get-login-password --region sa-east-1 | docker login --username AWS --password-stdin 221461863537.dkr.ecr.sa-east-1.amazonaws.com
+
+docker push 221461863537.dkr.ecr.sa-east-1.amazonaws.com/php-app:latest
+docker push 221461863537.dkr.ecr.sa-east-1.amazonaws.com/php-web:latest
+
+kubectl apply -f client1-deployment.yaml
+kubectl apply -f client2-deployment.yaml
+
+kubectl delete -f client1-deployment.yaml
+kubectl delete -f client2-deployment.yaml

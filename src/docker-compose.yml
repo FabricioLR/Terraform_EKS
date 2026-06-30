@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      target: app
+      context: .
+      dockerfile: Dockerfile
+    container_name: app_dev
+    restart: unless-stopped
+    networks:
+      - dev
+  
+  web:
+    build:
+      target: webdev
+      context: .
+      dockerfile: Dockerfile
+    container_name: app_web_dev
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    networks:
+      - dev
+
+networks:
+  dev:
+    driver: bridge
