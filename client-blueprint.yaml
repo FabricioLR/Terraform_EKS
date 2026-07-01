@@ -6,7 +6,7 @@ metadata:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: __CLIENT_NAME__-efs-pv
+  name: __CLIENT_NAME__-efs-pv # Cluster-scoped, must be unique per client
 spec:
   capacity:
     storage: 5Gi
@@ -75,4 +75,25 @@ spec:
     - protocol: TCP
       port: 80
       targetPort: 80
-  type: LoadBalancer
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: php-app-ingress
+  namespace: __CLIENT_NAME__
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /__CLIENT_NAME__(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: php-app-service
+            port:
+              number: 80
