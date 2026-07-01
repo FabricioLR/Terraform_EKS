@@ -41,7 +41,35 @@ resource "aws_efs_mount_target" "main" {
   security_groups = [aws_security_group.efs.id]
 }
 
-output "efs_file_system_id" {
-  description = "The ID of the EFS file system to plug into your PV configuration"
-  value       = aws_efs_file_system.main.id
+variable "clients" {
+  type    = list(string)
+  default = ["client1", "client2"]
+}
+
+resource "aws_efs_access_point" "client_storage" {
+  for_each       = toset(var.clients)
+  file_system_id = aws_efs_file_system.main.id
+
+  posix_user {
+    uid = 82
+    gid = 82
+  }
+
+  root_directory {
+    path = "/${each.key}"
+    
+    creation_info {
+      owner_uid   = 82
+      owner_gid   = 82
+      permissions = "770"
+    }
+  }
+
+  tags = {
+    Name = "${each.key}-efs-access-point"
+  }
+}
+
+output "client_access_point_ids" {
+  value = { for k, v in aws_efs_access_point.client_storage : k => v.id }
 }

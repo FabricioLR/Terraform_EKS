@@ -1,2 +1,7 @@
 .terraform*
 terraform*
+!.terraform.lock.hcl
+
+deployments/*
+!deployments/.gitkeep
+efs-inventory.json
