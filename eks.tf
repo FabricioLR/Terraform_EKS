@@ -10,6 +10,13 @@ terraform {
             source  = "hashicorp/helm"
             version = ">= 3.0.0"
         }
+        cloudflare = {
+            source  = "cloudflare/cloudflare"
+            version = "~> 5"
+        }
+        kubernetes = {
+            source  = "hashicorp/kubernetes"
+        }
     }
 }
 
@@ -25,6 +32,16 @@ provider "helm" {
     kubernetes = {
         config_path = "~/.kube/config"
     }
+}
+
+variable "cloudflare_api_token" {
+  type        = string
+  description = "The API Token for authenticating with Cloudflare"
+  sensitive   = true
+}
+
+provider "cloudflare" {
+  api_token = var.cloudflare_api_token
 }
 
 data "aws_availability_zones" "available" {
